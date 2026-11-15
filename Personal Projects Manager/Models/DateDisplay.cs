@@ -12,7 +12,7 @@ public static class DateDisplay {
 
     public static int DaysFromToday(DateTime date) {
         var today = DateTime.Today;
-        var diff = date.Date - today;
+        var diff = DateTime.SpecifyKind(date,DateTimeKind.Utc).ToLocalTime().Date - today;
         return diff.Days;
     }
 

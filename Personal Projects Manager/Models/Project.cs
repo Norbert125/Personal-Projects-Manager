@@ -1,5 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using SQLite;
+﻿using SQLite;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -18,6 +17,8 @@ public class Project {
     public string Name { get; set; } = "";
     [MaxLength(500)]
     public string? Description { get; set; } = "";
+
+    public int NextStepNumber { get; set; } = 1;
 
     public ProjectStatus Status { get; set; }
 

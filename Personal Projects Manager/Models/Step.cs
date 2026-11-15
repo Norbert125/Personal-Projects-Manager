@@ -15,6 +15,9 @@ public partial class Step : ObservableObject {
     private string name = "";
 
     [ObservableProperty]
+    private int nextTodoNumber = 1;
+
+    [ObservableProperty]
     private string? notes = "";
 
     [ObservableProperty]
