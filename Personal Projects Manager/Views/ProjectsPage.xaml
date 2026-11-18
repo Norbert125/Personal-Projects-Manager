@@ -1,9 +1,64 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Code-behind: Views/ProjectsPage.xaml.cs (Miller). Add x:DataType once its ViewModel exists. -->
+<!-- PLAIN TEST PAGE (phase 4): no styling, just proves the ViewModel works.
+     Replaced by the real design in phase 7. -->
 <ContentPage
     x:Class="Personal_Projects_Manager.Views.ProjectsPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Personal_Projects_Manager.ViewModels"
+    x:DataType="vm:ProjectsViewModel"
     Title="Projects">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="16" RowSpacing="8"
+          MaximumWidthRequest="800">
+
+        <!-- Filter + sort -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Picker Grid.Column="0" Title="Status"
+                    ItemsSource="{Binding StatusFilterOptions}"
+                    SelectedItem="{Binding SelectedStatusFilter}" />
+            <Picker Grid.Column="1" Title="Sort"
+                    ItemsSource="{Binding SortOptions}"
+                    SelectedItem="{Binding SelectedSort}" />
+        </Grid>
+
+        <!-- Loading (D52) -->
+        <ActivityIndicator Grid.Row="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+        <!-- Empty state -->
+        <Label Grid.Row="2" Text="No projects yet. Tap + to add one."
+               IsVisible="{Binding IsEmpty}"
+               HorizontalOptions="Center" VerticalOptions="Center" />
+
+        <!-- The list -->
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Projects}"
+                        SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ProjectCardViewModel">
+                    <Border Padding="12" Margin="0,4" StrokeThickness="1">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding OpenProjectCommand, Source={RelativeSource AncestorType={x:Type vm:ProjectsViewModel}}, x:DataType=vm:ProjectsViewModel}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding Name}" FontAttributes="Bold" />
+                            <HorizontalStackLayout Spacing="8">
+                                <Label Text="{Binding StatusText}" />
+                                <Label Text="{Binding PriorityText}" />
+                                <Label Text="{Binding DueText}" IsVisible="{Binding HasDueDate}" />
+                                <Label Text="OVERDUE" TextColor="Red" IsVisible="{Binding IsOverdue}" />
+                            </HorizontalStackLayout>
+                            <ProgressBar Progress="{Binding ProgressValue}" />
+                            <Label Text="{Binding ProgressText}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Add -->
+        <Button Grid.Row="3" Text="+ New project" Command="{Binding AddProjectCommand}" />
+    </Grid>
 
 </ContentPage>

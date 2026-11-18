@@ -1,7 +1,4 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Text.Json.Serialization;
 
 namespace Personal_Projects_Manager.Models;
@@ -35,10 +32,10 @@ public partial class Todo : ObservableObject {
     public bool HasDueDate  { get => Deadline != null; }
 
     [JsonIgnore]
-    public string DueText { get => HasDueDate ?  DateDisplay.DueText(Deadline.Date) : ""; }
+    public string DueText { get => Deadline != null ?  DateDisplay.DueText(Deadline.Date) : ""; }
 
     [JsonIgnore]
-    public bool IsOverdue { get => HasDueDate && !IsDone && DateDisplay.IsOverdue(Deadline.Date); }
+    public bool IsOverdue { get => Deadline != null && !IsDone && DateDisplay.IsOverdue(Deadline.Date); }
 
 
 

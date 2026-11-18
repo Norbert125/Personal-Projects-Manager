@@ -3,18 +3,15 @@
     x:Class="Personal_Projects_Manager.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:Personal_Projects_Manager.Views"
     Title="Personal Projects Manager">
 
-    <!-- Placeholder tabs until ProjectsPage / OverviewPage exist (build order step 3 / 7). -->
     <TabBar>
-        <ShellContent Title="Projects" Route="projects">
-            <ContentPage Title="Projects">
-                <Label Text="Projects page coming soon"
-                       HorizontalOptions="Center"
-                       VerticalOptions="Center" />
-            </ContentPage>
-        </ShellContent>
+        <!-- ContentTemplate: Shell builds the page through DI, so its constructor gets the ViewModel. -->
+        <ShellContent Title="Projects" Route="projects"
+                      ContentTemplate="{DataTemplate views:ProjectsPage}" />
 
+        <!-- Placeholder until OverviewViewModel exists (4.9). -->
         <ShellContent Title="Overview" Route="overview">
             <ContentPage Title="Overview">
                 <Label Text="Overview page coming soon"

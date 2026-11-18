@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Personal_Projects_Manager.Models;
+﻿namespace Personal_Projects_Manager.Models;
 
 public static class DateDisplay {
 
@@ -18,11 +14,12 @@ public static class DateDisplay {
 
     public static string DueText(DateTime date) {
         var days = DaysFromToday(date);
-        if (days >= 14) { return date.ToShortDateString(); }
-        if (days == 0) { return "Due Today!!!"; }
-        if (days == 1) { return "Due Tomorrow!!!"; }
-        if (days >= 2) { return "Due in " + days + " days!"; }
-        return (days * -1) + " days overdue!!!";
+        if (days > 14) { return "Due " + (DateTime.SpecifyKind(date, DateTimeKind.Utc).ToLocalTime().Date).ToShortDateString(); }
+        if (days == 0) { return "Due TODAY"; }
+        if (days == 1) { return "Due TOMORROW"; }
+        if (days >= 2) { return "Due in " + days + " days"; }
+        if (days == -1 ) { return "1 day overdue"; }
+        return (days * -1) + " days overdue";
     }
 
     public static bool IsOverdue(DateTime date) {

@@ -1,4 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
+using Personal_Projects_Manager.Services;
+using Personal_Projects_Manager.ViewModels;
+using Personal_Projects_Manager.Views;
 
 namespace Personal_Projects_Manager
 {
@@ -7,6 +10,16 @@ namespace Personal_Projects_Manager
         public static MauiApp CreateMauiApp()
         {
             var builder = MauiApp.CreateBuilder();
+            builder.Services.AddSingleton<IProjectRepository, Database>();
+            builder.Services.AddSingleton<SettingsService>();
+            builder.Services.AddTransient<ProjectsPage>();
+            builder.Services.AddTransient<ProjectDetailPage>();
+            builder.Services.AddTransient<ProjectEditPage>();
+            builder.Services.AddTransient<StepEditPage>();
+            builder.Services.AddTransient<TodoEditPage>();
+            builder.Services.AddTransient<OverviewPage>();
+            builder.Services.AddTransient<SettingsPage>();
+            builder.Services.AddTransient<ProjectsViewModel>();
             builder
                 .UseMauiApp<App>()
                 .ConfigureFonts(fonts =>

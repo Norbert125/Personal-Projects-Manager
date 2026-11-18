@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Code-behind: Views/ProjectEditPage.xaml.cs (Miller). Add x:DataType once its ViewModel exists. -->
+<!-- Blank until phase 7. Add x:DataType once its ViewModel exists. -->
 <ContentPage
     x:Class="Personal_Projects_Manager.Views.ProjectEditPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"

@@ -20,9 +20,12 @@ are.
   overdue (while the app is running)
 - **Drag & drop** to reorder steps and todos, or move a todo to another step
 - **Overview tab**: overdue items, active projects, and stats at a glance
+- **Settings tab**: theme (System / Light / Dark, switches instantly), default sort and filter,
+  reminders on/off; JSON export of all projects
 - **Safe deletes**: deleting a project needs a confirmation plus typing `Delete <project name>`
 - **Fully offline**: all data lives in a local SQLite database on your device
-- Light and dark theme, English UI
+- Light and dark theme switchable at runtime, English UI
+- Inline form validation (errors under each field)
 
 ## Tech stack
 
@@ -57,7 +60,7 @@ are.
 ```
 Personal Projects Manager/
 ├── Models/        Project, Step, Todo, deadlines, progress and date helpers
-├── Services/      Database (SQLite access), reminders and notifications
+├── Services/      IProjectRepository + Database (SQLite), settings, reminders, notifications
 ├── Platforms/     Android- and Windows-specific code (notifications)
 ├── ViewModels/    one per page
 ├── Views/         XAML pages
@@ -68,6 +71,7 @@ Personal Projects Manager/
 
 The database file `projects.db3` is created by the app on first launch, in its private data folder.
 Nothing needs to be installed: SQLite is bundled with the app. Uninstalling the app (especially on
-Android) deletes all data. There is no backup or export yet.
+Android) deletes all data. Use Settings → Export to save a JSON copy of all projects (there is no
+import).
 
 On Android 13+, the app asks for permission to show reminder notifications on first launch.

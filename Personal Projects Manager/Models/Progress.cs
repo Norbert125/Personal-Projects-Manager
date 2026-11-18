@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Personal_Projects_Manager.Models;
+﻿namespace Personal_Projects_Manager.Models;
 
 public static class Progress {
 

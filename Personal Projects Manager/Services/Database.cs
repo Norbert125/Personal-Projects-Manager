@@ -1,14 +1,9 @@
 ﻿using System.Diagnostics;
 using Personal_Projects_Manager.Models;
 using SQLite;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using Microsoft.Extensions.FileProviders;
-
 namespace Personal_Projects_Manager.Services;
 
-public class Database {
+public class Database : IProjectRepository {
 
     private SQLiteAsyncConnection? connection;
 
@@ -33,17 +28,17 @@ public class Database {
         initTask ??= InitAsync();
         await initTask;
         List<Project> all = await connection!.Table<Project>().ToListAsync();
-        foreach(Project p in all) {
+        foreach (Project p in all) {
             p.UnpackJson();
         }
         return all;
     }
-    
+
     public async Task<Project?> GetProjectAsync(string key) {
         initTask ??= InitAsync();
         await initTask;
         Project? p = await connection!.FindAsync<Project>(key);
-        if (p != null) { p.UnpackJson();}
+        if (p != null) { p.UnpackJson(); }
         return p;
     }
 
