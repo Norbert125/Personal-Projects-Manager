@@ -4,7 +4,7 @@ using Personal_Projects_Manager.Services;
 using System.Collections.ObjectModel;
 
 namespace Personal_Projects_Manager.ViewModels {
-    public partial class ProjectDetailViewModel : ViewModelBase : IQueryAttributable {
+    public partial class ProjectDetailViewModel : ViewModelBase , IQueryAttributable {
 
         private IProjectRepository repository;
 
@@ -82,8 +82,8 @@ namespace Personal_Projects_Manager.ViewModels {
             foreach(StepGroup group in Steps) {
                 int position = 1;
                 foreach(Todo todo in group) {
-                    if(!todo.Key.StartWith(group.Step.Key + "-", StringComparison.Ordinal)) {
-                        todo.key = reopsitory.NewTodoKey(group.Step);}
+                    if(!todo.Key.StartsWith(group.Step.Key + "-", StringComparison.Ordinal)) {
+                        todo.Key = repository.NewTodoKey(group.Step);}
                     todo.Position = position;
                     position++;
                 }
