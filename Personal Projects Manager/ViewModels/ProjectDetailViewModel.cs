@@ -5,7 +5,7 @@ using Personal_Projects_Manager.Services;
 using System.Collections.ObjectModel;
 
 namespace Personal_Projects_Manager.ViewModels {
-    public partial class ProjectDetailViewModel : ViewModelBase , IQueryAttributable {
+    public partial class ProjectDetailViewModel : ViewModelBase, IQueryAttributable {
 
         private IProjectRepository repository;
 
@@ -60,7 +60,7 @@ namespace Personal_Projects_Manager.ViewModels {
 
         public void ApplyQueryAttributes(IDictionary<string, object> query) {
             if (query.TryGetValue("key", out var found)) {
-            key = found?.ToString() ?? "";
+                key = found?.ToString() ?? "";
             }
         }
 
@@ -68,8 +68,7 @@ namespace Personal_Projects_Manager.ViewModels {
             if (project == null) return;
             var (done, total) = Progress.ForProject(project);
             ProgressValue = Progress.Fraction(done, total);
-            if (total == 0) { this.ProgressText = "No steps yet"; }
-            else { this.ProgressText = $"{done}/{total} · {(int)Math.Round(this.ProgressValue * 100)}%"; }
+            if (total == 0) { this.ProgressText = "No steps yet"; } else { this.ProgressText = $"{done}/{total} · {(int)Math.Round(this.ProgressValue * 100)}%"; }
         }
 
         private async Task SaveAndRefreshAsync() {
@@ -81,18 +80,18 @@ namespace Personal_Projects_Manager.ViewModels {
 
         public async Task TodosReordered() {
             if (project == null) return;
-            foreach(StepGroup group in Steps) {
+            foreach (StepGroup group in Steps) {
                 int position = 1;
-                foreach(Todo todo in group) {
-                    if(!todo.Key.StartsWith(group.Step.Key + "-", StringComparison.Ordinal)) {
-                        todo.Key = repository.NewTodoKey(group.Step);}
+                foreach (Todo todo in group) {
+                    if (!todo.Key.StartsWith(group.Step.Key + "-", StringComparison.Ordinal)) {
+                        todo.Key = repository.NewTodoKey(group.Step); }
                     todo.Position = position;
                     position++;
                 }
-            group.Step.Todos = group.ToList();
-            group.Refresh();
+                group.Step.Todos = group.ToList();
+                group.Refresh();
             }
-        await SaveAndRefreshAsync();
+            await SaveAndRefreshAsync();
         }
 
         [RelayCommand]
@@ -102,11 +101,11 @@ namespace Personal_Projects_Manager.ViewModels {
                 Project? loaded = null;
                 await RunSafeAsync(async () => loaded = await repository.GetProjectAsync(key), () => Task.CompletedTask);
                 if (loaded == null) {
-                    await Shell.Current.GoToAsync(".."); return; 
+                    await Shell.Current.GoToAsync(".."); return;
                 }
                 project = loaded;
                 Name = loaded.Name;
-                Description = loaded.Description;
+                Description = loaded.Description ?? "";
                 HasDescription = !string.IsNullOrWhiteSpace(Description);
                 Status = loaded.Status;
                 StatusText = loaded.Status.ToString();
@@ -119,13 +118,79 @@ namespace Personal_Projects_Manager.ViewModels {
                     DueText = ""; IsOverdue = false;
                 }
                 Steps.Clear();
-                foreach(Step step in loaded.Steps) {
+                foreach (Step step in loaded.Steps) {
                     Steps.Add(new StepGroup(step));
                 }
                 HasSteps = Steps.Count > 0;
                 UpdateProgress();
             } finally { IsBusy = false; }
         }
+
+
+        [RelayCommand]
+        private async Task AddStep() {
+            await Shell.Current.GoToAsync("stepedit?projectKey=?" + key);
+        }
+
+        [RelayCommand]
+        private async Task EditStep(StepGroup group) {
+            await Shell.Current.GoToAsync("stepedit?projectKey=" + key + "&stepkey=" + group.Step.Key);
+        }
+
+        [RelayCommand]
+        private async Task EditTodo(Todo todo) {
+            await Shell.Current.GoToAsync("todoedit?projectkey=" + key + "&todoKey=" + todo.Key);
+        }
+
+        [RelayCommand]
+        private async Task EditProject(){
+            await Shell.Current.GoToAsync("projectedit?key=" + key);
+        }
+
+        [RelayCommand]
+        private async Task ToggleTodo(Todo todo) {
+            todo.IsDone = !todo.IsDone;
+            todo.CompletedAt = todo.IsDone ? DateTime.UtcNow : null;
+            StepGroup? group = Steps.FirstOrDefault(g => g.Contains(todo));
+            group?.Refresh();
+            await SaveAndRefreshAsync();
+        }
+
+        [RelayCommand]
+        private async Task AddTodo(StepGroup group) {
+            string title = group.NewTodoTitle.Trim();
+            if (title == "" || group.NewTodoError != "") return;
+            Todo todo = new Todo { Key = repository.NewTodoKey(group.Step), Title = title, Position = group.Step.Todos.Count + 1 };
+            group.Step.Todos.Add(todo);
+            group.Add(todo);
+            group.NewTodoTitle = "";
+            group.Refresh();
+            await SaveAndRefreshAsync();
+        }
+
+        [RelayCommand]
+        private async Task DeleteTodo(Todo todo) {
+            StepGroup? group = Steps.FirstOrDefault(g => g.Contains(todo));
+            if (group == null) return;
+            group.Step.Todos.Remove(todo);
+            group.Remove(todo);
+            int position = 1;
+            foreach(Todo t in group.Step.Todos) {
+                t.Position = position; position++;
+            }
+            group.Refresh();
+            await SaveAndRefreshAsync();
+        }
+
+        [RelayCommand]
+        private async Task ToggleStepDone(StepGroup group) {
+            if (group.Step.Todos.Count > 0) return;
+            group.Step.IsDone = !group.Step.IsDone;
+            group.Refresh();
+            await SaveAndRefreshAsync();
+        }
+
+
 
 
     }
