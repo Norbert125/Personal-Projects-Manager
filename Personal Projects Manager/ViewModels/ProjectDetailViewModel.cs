@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Personal_Projects_Manager.Models;
 using Personal_Projects_Manager.Services;
 using System.Collections.ObjectModel;
@@ -41,7 +42,8 @@ namespace Personal_Projects_Manager.ViewModels {
         [ObservableProperty]
         private bool isOverdue;
 
-        private double ProgressValue;
+        [ObservableProperty]
+        private double progressValue;
 
         [ObservableProperty]
         private string progressText = "";
@@ -77,7 +79,7 @@ namespace Personal_Projects_Manager.ViewModels {
             if (saved) UpdateProgress();
         }
 
-        public async Task TodoReordered() {
+        public async Task TodosReordered() {
             if (project == null) return;
             foreach(StepGroup group in Steps) {
                 int position = 1;
@@ -92,6 +94,39 @@ namespace Personal_Projects_Manager.ViewModels {
             }
         await SaveAndRefreshAsync();
         }
+
+        [RelayCommand]
+        private async Task Load() {
+            IsBusy = true;
+            try {
+                Project? loaded = null;
+                await RunSafeAsync(async () => loaded = await repository.GetProjectAsync(key), () => Task.CompletedTask);
+                if (loaded == null) {
+                    await Shell.Current.GoToAsync(".."); return; 
+                }
+                project = loaded;
+                Name = loaded.Name;
+                Description = loaded.Description;
+                HasDescription = !string.IsNullOrWhiteSpace(Description);
+                Status = loaded.Status;
+                StatusText = loaded.Status.ToString();
+                PriorityText = loaded.Priority.ToString();
+                HasDueDate = loaded.DueDate != null;
+                if (loaded.DueDate != null) {
+                    DueText = DateDisplay.DueText(loaded.DueDate.Value);
+                    IsOverdue = DateDisplay.IsOverdue(loaded.DueDate.Value) && loaded.Status != ProjectStatus.Done;
+                } else {
+                    DueText = ""; IsOverdue = false;
+                }
+                Steps.Clear();
+                foreach(Step step in loaded.Steps) {
+                    Steps.Add(new StepGroup(step));
+                }
+                HasSteps = Steps.Count > 0;
+                UpdateProgress();
+            } finally { IsBusy = false; }
+        }
+
 
     }
 }
