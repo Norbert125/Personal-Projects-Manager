@@ -24,6 +24,8 @@ namespace Personal_Projects_Manager
             builder.Services.AddTransient<ProjectEditViewModel>();
             builder.Services.AddTransient<StepEditViewModel>();
             builder.Services.AddTransient<TodoEditViewModel>();
+            builder.Services.AddTransient<OverviewViewModel>();
+            builder.Services.AddTransient<SettingsViewModel>();
             builder
                 .UseMauiApp<App>()
                 .ConfigureFonts(fonts =>

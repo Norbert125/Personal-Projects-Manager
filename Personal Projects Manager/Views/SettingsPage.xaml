@@ -1,9 +1,87 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Blank until phase 7. Add x:DataType once its ViewModel exists. -->
+<!-- Settings (ui.md "7. Settings", D51, D53). Every change saves at once (the ViewModel's change
+     hooks), so there is no Save button. Export (phase 7c) lives in "Your data". -->
 <ContentPage
     x:Class="Personal_Projects_Manager.Views.SettingsPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Personal_Projects_Manager.ViewModels"
+    x:DataType="vm:SettingsViewModel"
     Title="Settings">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,24,16,24" Spacing="16" MaximumWidthRequest="800">
+
+            <!-- page header -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Make this space your own." Style="{StaticResource Caption}" />
+                <Label Text="Settings" Style="{StaticResource PageTitle}" />
+                <Label Text="Simple preferences for a little more focus." Style="{StaticResource BodySecondary}" />
+            </VerticalStackLayout>
+
+            <!-- ===== Preferences ===== -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="20">
+                    <Label Text="Preferences" Style="{StaticResource SectionTitle}" />
+
+                    <!-- Theme -->
+                    <VerticalStackLayout Spacing="8">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Theme" Style="{StaticResource FieldLabel}" />
+                            <Label Text="Dark is the default." Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Border Style="{StaticResource FormInputBorder}">
+                            <Picker ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Default sort -->
+                    <VerticalStackLayout Spacing="8">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Default sort" Style="{StaticResource FieldLabel}" />
+                            <Label Text="How the Projects list starts." Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Border Style="{StaticResource FormInputBorder}">
+                            <Picker ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedDefaultSort}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Default status filter -->
+                    <VerticalStackLayout Spacing="8">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Default status filter" Style="{StaticResource FieldLabel}" />
+                            <Label Text="Which projects the list shows first." Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Border Style="{StaticResource FormInputBorder}">
+                            <Picker ItemsSource="{Binding StatusFilterOptions}" SelectedItem="{Binding SelectedDefaultFilter}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Reminders -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="Reminders" Style="{StaticResource FieldLabel}" />
+                            <Label Text="Due-date reminders while the app is open." Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding RemindersEnabled}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <Label Text="Changes are saved right away." Style="{StaticResource Caption}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ===== Your data ===== -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Your data" Style="{StaticResource SectionTitle}" />
+                    <Label Text="Keep a backup of your projects, steps, and todos." Style="{StaticResource BodySecondary}" />
+                    <Button Text="Export backup" Style="{StaticResource SecondaryButton}" HorizontalOptions="Start"
+                            Command="{Binding ExportCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Personal Projects Manager · Just you and your ideas." Style="{StaticResource Caption}" />
+        </VerticalStackLayout>
+    </ScrollView>
 
 </ContentPage>

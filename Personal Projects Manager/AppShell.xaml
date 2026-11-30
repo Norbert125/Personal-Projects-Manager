@@ -11,14 +11,11 @@
         <ShellContent Title="Projects" Route="projects"
                       ContentTemplate="{DataTemplate views:ProjectsPage}" />
 
-        <!-- Placeholder until OverviewViewModel exists (4.9). -->
-        <ShellContent Title="Overview" Route="overview">
-            <ContentPage Title="Overview">
-                <Label Text="Overview page coming soon"
-                       HorizontalOptions="Center"
-                       VerticalOptions="Center" />
-            </ContentPage>
-        </ShellContent>
+        <ShellContent Title="Overview" Route="overview"
+                      ContentTemplate="{DataTemplate views:OverviewPage}" />
+
+        <ShellContent Title="Settings" Route="settings"
+                      ContentTemplate="{DataTemplate views:SettingsPage}" />
     </TabBar>
 
 </Shell>

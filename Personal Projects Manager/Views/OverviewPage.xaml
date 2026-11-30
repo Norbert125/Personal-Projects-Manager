@@ -1,9 +1,160 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Blank until phase 7. Add x:DataType once its ViewModel exists. -->
+<!-- Overview (ui.md "6. Overview", D55, D49): three cards. Lists are BindableLayouts (D57); list
+     commands reach the page ViewModel through the named page (x:Reference Page → BindingContext). -->
 <ContentPage
     x:Class="Personal_Projects_Manager.Views.OverviewPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Personal_Projects_Manager.ViewModels"
+    x:Name="Page"
+    x:DataType="vm:OverviewViewModel"
     Title="Overview">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,24,16,24" Spacing="16" MaximumWidthRequest="800">
+
+            <!-- page header -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Your progress, at a glance." Style="{StaticResource Caption}" />
+                <Label Text="Overview" Style="{StaticResource PageTitle}" />
+                <Label Text="Small steps add up. Here's where things stand." Style="{StaticResource BodySecondary}" />
+            </VerticalStackLayout>
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+            <!-- ===== 1. At a glance ===== -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="At a glance" Style="{StaticResource SectionTitle}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="Average progress of active projects" Style="{StaticResource BodySecondary}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding AverageProgressText}" FontSize="28"
+                               FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                    </Grid>
+                    <!-- GroupBy result (D49, LINQ 1) -->
+                    <Label Style="{StaticResource Caption}">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding IdeaCount}" />
+                                <Span Text=" idea · " />
+                                <Span Text="{Binding ActiveCount}" />
+                                <Span Text=" active · " />
+                                <Span Text="{Binding PausedCount}" />
+                                <Span Text=" paused · " />
+                                <Span Text="{Binding DoneCount}" />
+                                <Span Text=" done" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label Style="{StaticResource Caption}">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding OpenTodoCount}" />
+                                <Span Text=" open todos · " />
+                                <Span Text="{Binding DoneThisWeek}" />
+                                <Span Text=" done this week" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ===== 2. Needs attention (overdue) ===== -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Needs attention" Style="{StaticResource SectionTitle}" />
+                        <Label Grid.Column="1" Text="{Binding OverdueCount, StringFormat='{0} overdue'}" FontSize="12"
+                               VerticalOptions="Center" IsVisible="{Binding HasOverdue}"
+                               TextColor="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                    </Grid>
+
+                    <!-- empty state: shown only while HasOverdue is False -->
+                    <Label Text="Nothing overdue. Nice." Style="{StaticResource BodySecondary}" IsVisible="False">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding HasOverdue}" Value="False">
+                                <Setter Property="IsVisible" Value="True" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+
+                    <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Overdue}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:OverdueItemViewModel">
+                                <VerticalStackLayout Spacing="4">
+                                    <BoxView HeightRequest="1"
+                                             Color="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}" />
+                                    <HorizontalStackLayout Spacing="8">
+                                        <!-- kind pill: neutral grey -->
+                                        <Border Padding="8,1" StrokeThickness="0" StrokeShape="RoundRectangle 10" VerticalOptions="Center"
+                                                BackgroundColor="{AppThemeBinding Light={StaticResource SecondaryBtnBgLight}, Dark={StaticResource SecondaryBtnBgDark}}">
+                                            <Label Text="{Binding KindText}" FontSize="11"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                                        </Border>
+                                        <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding ProjectName}" Style="{StaticResource Caption}" />
+                                    <Label Text="{Binding DueText}" FontSize="12"
+                                           TextColor="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                                    <Label Text="Open project →"
+                                           TextColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding BindingContext.OpenProjectCommand, Source={x:Reference Page}}"
+                                                CommandParameter="{Binding ProjectKey}" />
+                                        </Label.GestureRecognizers>
+                                    </Label>
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ===== 3. Active projects ===== -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Active projects" Style="{StaticResource SectionTitle}" />
+
+                    <!-- empty state: shown only while ActiveProjects has no items -->
+                    <Label Text="No active projects right now." Style="{StaticResource BodySecondary}" IsVisible="False">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding ActiveProjects.Count}" Value="0">
+                                <Setter Property="IsVisible" Value="True" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+
+                    <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding ActiveProjects}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ProjectCardViewModel">
+                                <VerticalStackLayout Spacing="6">
+                                    <VerticalStackLayout.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding BindingContext.OpenProjectCommand, Source={x:Reference Page}}"
+                                            CommandParameter="{Binding Key}" />
+                                    </VerticalStackLayout.GestureRecognizers>
+                                    <BoxView HeightRequest="1"
+                                             Color="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}" />
+                                    <Label Text="{Binding Name}" FontFamily="OpenSansSemibold" />
+                                    <HorizontalStackLayout Spacing="8">
+                                        <!-- every project here is Active: fixed Active pill colors -->
+                                        <Border Padding="10,2" StrokeThickness="0" StrokeShape="RoundRectangle 11" VerticalOptions="Center"
+                                                BackgroundColor="{AppThemeBinding Light={StaticResource ActiveBgLight}, Dark={StaticResource ActiveBgDark}}">
+                                            <Label Text="{Binding StatusText}" FontSize="12"
+                                                   TextColor="{AppThemeBinding Light={StaticResource ActiveTextLight}, Dark={StaticResource ActiveTextDark}}" />
+                                        </Border>
+                                        <Label Text="{Binding ProgressText}" Style="{StaticResource Caption}" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <ProgressBar Progress="{Binding ProgressValue}" />
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Progress is progress, no matter how small." Style="{StaticResource Caption}" />
+        </VerticalStackLayout>
+    </ScrollView>
 
 </ContentPage>
