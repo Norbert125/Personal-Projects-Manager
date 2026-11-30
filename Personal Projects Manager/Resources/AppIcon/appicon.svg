@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- App icon background (7c.2): deep night violet with a soft glow behind the steps. -->
 <svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0" y="0" width="456" height="456" fill="#512BD4" />
+    <defs>
+        <radialGradient id="glow" cx="0.5" cy="0.38" r="0.75">
+            <stop offset="0" stop-color="#2E2650" />
+            <stop offset="0.55" stop-color="#1B1730" />
+            <stop offset="1" stop-color="#121018" />
+        </radialGradient>
+    </defs>
+    <rect x="0" y="0" width="456" height="456" fill="url(#glow)" />
 </svg>

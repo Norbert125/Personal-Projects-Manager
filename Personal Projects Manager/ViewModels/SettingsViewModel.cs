@@ -1,7 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Personal_Projects_Manager.Services;
-
+using System.Text.Json;
 namespace Personal_Projects_Manager.ViewModels;
 
 public partial class SettingsViewModel : ViewModelBase {
@@ -47,6 +47,16 @@ public partial class SettingsViewModel : ViewModelBase {
 
     [RelayCommand]
     private async Task Export() {
+        var projects = await repository.GetProjectsAsync();
+        var json = JsonSerializer.Serialize(projects, new JsonSerializerOptions { WriteIndented = true } );
+        var filename = "projects-export-" + DateTime.Today.ToString("yyyy-MM-dd") + ".json";
+        var folder = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        var path = Path.Combine(folder, filename);
+
+        try {
+            await File.WriteAllTextAsync(path, json);
+            await Shell.Current.DisplayAlertAsync("Exported", path ,"OK");
+        } catch (Exception ex) { await Shell.Current.DisplayAlertAsync("Not exported", ex.Message, "OK"); }
 
     }
 
