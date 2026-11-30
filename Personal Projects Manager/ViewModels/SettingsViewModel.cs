@@ -36,13 +36,13 @@ public partial class SettingsViewModel : ViewModelBase {
     }
 
 
-    partial void OnSelectedThemeChanged(string value) { settings.Theme = value; }
+    partial void OnSelectedThemeChanged(string value) { settings.Theme = value; settings.ApplyTheme(); }
 
     partial void OnSelectedDefaultSortChanged(string value) => settings.DefaultSort = value;
 
     partial void OnSelectedDefaultFilterChanged(string value) => settings.DefaultStatusFilter = value;
 
-    partial void OnRemindersEnabledChanging(bool value) => settings.RemindersEnabled = value;
+    partial void OnRemindersEnabledChanged(bool value) => settings.RemindersEnabled = value;
 
 
     [RelayCommand]
