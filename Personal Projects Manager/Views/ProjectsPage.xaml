@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Projects list (ui.md "1. Projects", D55). Colors and styles come from Colors.xaml / Styles.xaml.
+     The cards are a BindableLayout, not a CollectionView (D63); list commands reach the page
+     ViewModel through the named page (x:Reference Page → BindingContext).
      Not in the design yet: the description line on cards (needs ProjectCardViewModel.Description). -->
 <ContentPage
     x:Class="Personal_Projects_Manager.Views.ProjectsPage"
@@ -7,127 +9,124 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:Personal_Projects_Manager.ViewModels"
     xmlns:models="clr-namespace:Personal_Projects_Manager.Models"
+    x:Name="Page"
     x:DataType="vm:ProjectsViewModel"
     Title="Projects">
 
-    <Grid Padding="16,0" MaximumWidthRequest="800">
-        <CollectionView ItemsSource="{Binding Projects}" SelectionMode="None">
+    <ScrollView>
+        <VerticalStackLayout Padding="16,24,16,24" Spacing="16" MaximumWidthRequest="800">
 
             <!-- ===== Header: title, new button, filters, count, empty state ===== -->
-            <CollectionView.Header>
-                <VerticalStackLayout Spacing="16" Padding="0,24,0,0">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="A little progress, every day." Style="{StaticResource Caption}" />
-                            <Label Text="Your projects" Style="{StaticResource PageTitle}" />
-                            <Label Text="A clear place for the things you want to make." Style="{StaticResource BodySecondary}" />
-                        </VerticalStackLayout>
-                        <Button Grid.Column="1" Text="+ New project" VerticalOptions="Start"
-                                Command="{Binding AddProjectCommand}" />
-                    </Grid>
-
-                    <HorizontalStackLayout Spacing="8">
-                        <Border Style="{StaticResource InputBorder}">
-                            <Picker Title="Status" ItemsSource="{Binding StatusFilterOptions}"
-                                    SelectedItem="{Binding SelectedStatusFilter}" MinimumWidthRequest="120" />
-                        </Border>
-                        <Border Style="{StaticResource InputBorder}">
-                            <Picker Title="Sort" ItemsSource="{Binding SortOptions}"
-                                    SelectedItem="{Binding SelectedSort}" MinimumWidthRequest="120" />
-                        </Border>
-                    </HorizontalStackLayout>
-
-                    <Label Text="{Binding Projects.Count, StringFormat='{0} projects'}" Style="{StaticResource Caption}" />
-                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
-
-                    <!-- empty state -->
-                    <Border Style="{StaticResource CardBorder}" IsVisible="{Binding IsEmpty}">
-                        <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
-                            <Label Text="No projects yet." HorizontalOptions="Center" />
-                            <Label Text="Tap + New project to add your first one." Style="{StaticResource BodySecondary}" />
-                        </VerticalStackLayout>
-                    </Border>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="A little progress, every day." Style="{StaticResource Caption}" />
+                    <Label Text="Your projects" Style="{StaticResource PageTitle}" />
+                    <Label Text="A clear place for the things you want to make." Style="{StaticResource BodySecondary}" />
                 </VerticalStackLayout>
-            </CollectionView.Header>
+                <Button Grid.Column="1" Text="+ New project" VerticalOptions="Start"
+                        Command="{Binding AddProjectCommand}" />
+            </Grid>
 
-            <!-- ===== Project card ===== -->
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="vm:ProjectCardViewModel">
-                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,16">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer
-                                Command="{Binding OpenProjectCommand, Source={RelativeSource AncestorType={x:Type vm:ProjectsViewModel}}, x:DataType=vm:ProjectsViewModel}"
-                                CommandParameter="{Binding .}" />
-                        </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="12">
+            <HorizontalStackLayout Spacing="8">
+                <Border Style="{StaticResource InputBorder}">
+                    <Picker Title="Status" ItemsSource="{Binding StatusFilterOptions}"
+                            SelectedItem="{Binding SelectedStatusFilter}" MinimumWidthRequest="120" />
+                </Border>
+                <Border Style="{StaticResource InputBorder}">
+                    <Picker Title="Sort" ItemsSource="{Binding SortOptions}"
+                            SelectedItem="{Binding SelectedSort}" MinimumWidthRequest="120" />
+                </Border>
+            </HorizontalStackLayout>
 
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                                <Label Text="{Binding Name}" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
-                                <!-- status pill: colors by Status (enum), no converter -->
-                                <Border Grid.Column="1" Padding="10,2" StrokeThickness="0" StrokeShape="RoundRectangle 11" VerticalOptions="Center"
-                                        BackgroundColor="{AppThemeBinding Light={StaticResource IdeaBgLight}, Dark={StaticResource IdeaBgDark}}">
-                                    <Border.Triggers>
-                                        <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Active}">
-                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ActiveBgLight}, Dark={StaticResource ActiveBgDark}}" />
-                                        </DataTrigger>
-                                        <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Paused}">
-                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PausedBgLight}, Dark={StaticResource PausedBgDark}}" />
-                                        </DataTrigger>
-                                        <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Done}">
-                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource DoneBgLight}, Dark={StaticResource DoneBgDark}}" />
-                                        </DataTrigger>
-                                    </Border.Triggers>
-                                    <Label Text="{Binding StatusText}" FontSize="12"
-                                           TextColor="{AppThemeBinding Light={StaticResource IdeaTextLight}, Dark={StaticResource IdeaTextDark}}">
+            <Label Text="{Binding Projects.Count, StringFormat='{0} projects'}" Style="{StaticResource Caption}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+            <!-- empty state -->
+            <Border Style="{StaticResource CardBorder}" IsVisible="{Binding IsEmpty}">
+                <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                    <Label Text="No projects yet." HorizontalOptions="Center" />
+                    <Label Text="Tap + New project to add your first one." Style="{StaticResource BodySecondary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ===== Project cards (D63) ===== -->
+            <VerticalStackLayout Spacing="16" BindableLayout.ItemsSource="{Binding Projects}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ProjectCardViewModel">
+                        <Border Style="{StaticResource CardBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding BindingContext.OpenProjectCommand, Source={x:Reference Page}}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="12">
+
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <Label Text="{Binding Name}" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                                    <!-- status pill: colors by Status (enum), no converter -->
+                                    <Border Grid.Column="1" Padding="10,2" StrokeThickness="0" StrokeShape="RoundRectangle 11" VerticalOptions="Center"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource IdeaBgLight}, Dark={StaticResource IdeaBgDark}}">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Active}">
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ActiveBgLight}, Dark={StaticResource ActiveBgDark}}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Paused}">
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PausedBgLight}, Dark={StaticResource PausedBgDark}}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Done}">
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource DoneBgLight}, Dark={StaticResource DoneBgDark}}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label Text="{Binding StatusText}" FontSize="12"
+                                               TextColor="{AppThemeBinding Light={StaticResource IdeaTextLight}, Dark={StaticResource IdeaTextDark}}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Active}">
+                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ActiveTextLight}, Dark={StaticResource ActiveTextDark}}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Paused}">
+                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PausedTextLight}, Dark={StaticResource PausedTextDark}}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Done}">
+                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DoneTextLight}, Dark={StaticResource DoneTextDark}}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding PriorityText, StringFormat='Priority: {0}'}" Style="{StaticResource Caption}" />
+                                    <Label Grid.Column="1" Text="{Binding ProgressText}" FontSize="12" />
+                                </Grid>
+
+                                <ProgressBar Progress="{Binding ProgressValue}" />
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding DueText}" IsVisible="{Binding HasDueDate}" Style="{StaticResource Caption}">
                                         <Label.Triggers>
-                                            <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Active}">
-                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ActiveTextLight}, Dark={StaticResource ActiveTextDark}}" />
-                                            </DataTrigger>
-                                            <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Paused}">
-                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PausedTextLight}, Dark={StaticResource PausedTextDark}}" />
-                                            </DataTrigger>
-                                            <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Done}">
-                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DoneTextLight}, Dark={StaticResource DoneTextDark}}" />
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsOverdue}" Value="True">
+                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
                                             </DataTrigger>
                                         </Label.Triggers>
                                     </Label>
-                                </Border>
-                            </Grid>
+                                    <Label Text="No due date" Style="{StaticResource Caption}" IsVisible="False">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding HasDueDate}" Value="False">
+                                                <Setter Property="IsVisible" Value="True" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label Grid.Column="1" Text="Open project →" FontSize="12"
+                                           TextColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
 
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Label Text="{Binding PriorityText, StringFormat='Priority: {0}'}" Style="{StaticResource Caption}" />
-                                <Label Grid.Column="1" Text="{Binding ProgressText}" FontSize="12" />
-                            </Grid>
-
-                            <ProgressBar Progress="{Binding ProgressValue}" />
-
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Label Text="{Binding DueText}" IsVisible="{Binding HasDueDate}" Style="{StaticResource Caption}">
-                                    <Label.Triggers>
-                                        <DataTrigger TargetType="Label" Binding="{Binding IsOverdue}" Value="True">
-                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
-                                        </DataTrigger>
-                                    </Label.Triggers>
-                                </Label>
-                                <Label Text="No due date" Style="{StaticResource Caption}" IsVisible="False">
-                                    <Label.Triggers>
-                                        <DataTrigger TargetType="Label" Binding="{Binding HasDueDate}" Value="False">
-                                            <Setter Property="IsVisible" Value="True" />
-                                        </DataTrigger>
-                                    </Label.Triggers>
-                                </Label>
-                                <Label Grid.Column="1" Text="Open project →" FontSize="12"
-                                       TextColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
-                            </Grid>
-                        </VerticalStackLayout>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-
-            <CollectionView.Footer>
-                <Label Text="One project. One step. One thing at a time." Style="{StaticResource Caption}" Padding="0,8,0,24" />
-            </CollectionView.Footer>
-        </CollectionView>
-    </Grid>
+            <Label Text="One project. One step. One thing at a time." Style="{StaticResource Caption}" Padding="0,8,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
 
 </ContentPage>
