@@ -511,6 +511,14 @@
         <Setter Property="BorderWidth" Value="1" />
     </Style>
 
+    <!-- red outline text button: "Delete all data" (Settings, D60) -->
+    <Style x:Key="DangerOutlineButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource DangerBorderLight}, Dark={StaticResource DangerBorderDark}}" />
+        <Setter Property="BorderWidth" Value="1" />
+    </Style>
+
     <Style x:Key="IconButton" TargetType="Button">
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Settings (ui.md "7. Settings", D51, D53). Every change saves at once (the ViewModel's change
-     hooks), so there is no Save button. Export (phase 7c) lives in "Your data". -->
+<!-- Settings (ui.md "7. Settings", D51, D53, D60). Every change saves at once (the ViewModel's
+     change hooks), so there is no Save button. Export + Import live in "Your data"; "Start fresh"
+     deletes everything. -->
 <ContentPage
     x:Class="Personal_Projects_Manager.Views.SettingsPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -57,6 +58,17 @@
                         </Border>
                     </VerticalStackLayout>
 
+                    <!-- Date format (D60) -->
+                    <VerticalStackLayout Spacing="8">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Date format" Style="{StaticResource FieldLabel}" />
+                            <Label Text="How dates more than two weeks away are shown." Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Border Style="{StaticResource FormInputBorder}">
+                            <Picker ItemsSource="{Binding DateFormatOptions}" SelectedItem="{Binding SelectedDateFormat}" />
+                        </Border>
+                    </VerticalStackLayout>
+
                     <!-- Reminders -->
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <VerticalStackLayout Spacing="2" VerticalOptions="Center">
@@ -75,8 +87,22 @@
                 <VerticalStackLayout Spacing="12">
                     <Label Text="Your data" Style="{StaticResource SectionTitle}" />
                     <Label Text="Keep a backup of your projects, steps, and todos." Style="{StaticResource BodySecondary}" />
-                    <Button Text="Export backup" Style="{StaticResource SecondaryButton}" HorizontalOptions="Start"
-                            Command="{Binding ExportCommand}" />
+                    <HorizontalStackLayout Spacing="12">
+                        <Button Text="Export backup" Style="{StaticResource SecondaryButton}" Command="{Binding ExportCommand}" />
+                        <Button Text="Import backup" Style="{StaticResource SecondaryButton}" Command="{Binding ImportCommand}" />
+                    </HorizontalStackLayout>
+                    <Label Text="Import a previously exported backup to restore your projects." Style="{StaticResource Caption}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ===== Start fresh (D60) ===== -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Start fresh" Style="{StaticResource SectionTitle}" />
+                    <Label Text="Delete all projects, steps, and todos. This can't be undone." Style="{StaticResource BodySecondary}" />
+                    <Label Text="Export a backup first if you want to keep your work." Style="{StaticResource Caption}" />
+                    <Button Text="Delete all data" Style="{StaticResource DangerOutlineButton}" HorizontalOptions="Start"
+                            Command="{Binding DeleteAllCommand}" />
                 </VerticalStackLayout>
             </Border>
 

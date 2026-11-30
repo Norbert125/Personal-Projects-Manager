@@ -1,6 +1,6 @@
 # Personal Projects Manager
 
-A simple, offline personal project tracker built with .NET MAUI for **Windows** and **Android**.
+A simple, offline personal project tracker built with .NET MAUI for **Windows**.
 
 Break each project into steps, break each step into todos, tick them off, and see how far along you
 are.
@@ -37,7 +37,7 @@ are.
   - SQLite via [sqlite-net-pcl](https://www.nuget.org/packages/sqlite-net-pcl); each project is
     stored as one row with its steps and todos as JSON
 - **Platforms**
-  - Windows 10/11, Android
+  - Windows 10/11
 
 ## Getting started
 
@@ -45,14 +45,12 @@ are.
 
 - Visual Studio 2026 with the **.NET Multi-platform App UI development** workload
 - .NET 10 SDK
-- For Android: an emulator (Android Device Manager in Visual Studio) or a physical device with USB
-  debugging enabled
 
 ### Run
 
 1. Clone the repository.
 2. Open `Personal Projects Manager/Personal Projects Manager.slnx` in Visual Studio.
-3. Pick a target in the toolbar: **Windows Machine**, or an Android emulator/device.
+3. Pick **Windows Machine** in the toolbar.
 4. Press **F5**.
 
 ## Project structure
@@ -61,7 +59,7 @@ are.
 Personal Projects Manager/
 ├── Models/        Project, Step, Todo, deadlines, progress and date helpers
 ├── Services/      IProjectRepository + Database (SQLite), settings, reminders, notifications
-├── Platforms/     Android- and Windows-specific code (notifications)
+├── Platforms/     Windows-specific code (notifications)
 ├── ViewModels/    one per page
 ├── Views/         XAML pages
 └── Resources/     styles, colors, icons, fonts
@@ -70,8 +68,6 @@ Personal Projects Manager/
 ## Data
 
 The database file `projects.db3` is created by the app on first launch, in its private data folder.
-Nothing needs to be installed: SQLite is bundled with the app. Uninstalling the app (especially on
-Android) deletes all data. Use Settings → Export to save a JSON copy of all projects (there is no
-import).
-
-On Android 13+, the app asks for permission to show reminder notifications on first launch.
+Nothing needs to be installed: SQLite is bundled with the app. Use Settings → Export backup to save
+a JSON copy of all projects, and Import backup to restore it. Settings → Start fresh deletes all
+data.

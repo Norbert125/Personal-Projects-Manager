@@ -15,6 +15,8 @@ namespace Personal_Projects_Manager.ViewModels {
 
         private StepGroup? draggedGroup;
 
+        private Todo? draggedTodo;
+
         [ObservableProperty]
         private string name = "";
 
@@ -76,22 +78,6 @@ namespace Personal_Projects_Manager.ViewModels {
             var p = project;
             bool saved = await RunSafeAsync(() => repository.SaveProjectAsync(p), Load);
             if (saved) UpdateProgress();
-        }
-
-        public async Task TodosReordered() {
-            if (project == null) return;
-            foreach (StepGroup group in Steps) {
-                int position = 1;
-                foreach (Todo todo in group) {
-                    if (!todo.Key.StartsWith(group.Step.Key + "-", StringComparison.Ordinal)) {
-                        todo.Key = repository.NewTodoKey(group.Step); }
-                    todo.Position = position;
-                    position++;
-                }
-                group.Step.Todos = group.ToList();
-                group.Refresh();
-            }
-            await SaveAndRefreshAsync();
         }
 
         [RelayCommand]
@@ -223,6 +209,101 @@ namespace Personal_Projects_Manager.ViewModels {
             }
             bool deleted = await RunSafeAsync(() => repository.DeleteProjectAsync(p.Key), () => Task.CompletedTask);
             if (deleted) { await Shell.Current.GoToAsync(".."); }
+
+        }
+
+        [RelayCommand]
+        private void StepDragStarted(StepGroup group) {
+            draggedGroup = group;
+            draggedTodo = null;
+        }
+        [RelayCommand]
+        private void TodoDragStarted(Todo todo) {
+            draggedTodo = todo;
+            draggedGroup = null;
+        }
+
+        [RelayCommand]
+        private async Task StepDropped(StepGroup target) {
+
+            var dragged = draggedGroup;
+
+            draggedGroup = null;
+
+            if (dragged == null || dragged == target || project == null) {return;}
+
+            int from = Steps.IndexOf(dragged);
+            int to = Steps.IndexOf(target);
+
+            Steps.Move(from, to);
+
+            var step = project.Steps[from];
+            project.Steps.RemoveAt(from);
+            project.Steps.Insert(to, step);
+
+            int position = 1;
+            foreach(Step s in project.Steps) {
+                s.Position = position++;
+            }
+
+            await SaveAndRefreshAsync();
+        }
+
+
+        private async Task MoveTodoAsync(Todo todo, StepGroup targetGroup, Todo? before) {
+
+            var sourceGroup = Steps.FirstOrDefault(g => g.Contains(todo));
+            if (sourceGroup == null) { return; }
+
+            sourceGroup.Remove(todo);
+            sourceGroup.Step.Todos.Remove(todo);
+
+            int index = before == null ? targetGroup.Count : targetGroup.IndexOf(before);
+
+            targetGroup.Insert(index, todo);
+            targetGroup.Step.Todos.Insert(index, todo);
+
+            if (sourceGroup != targetGroup) {
+                todo.Key = repository.NewTodoKey(targetGroup.Step);
+            }
+
+            int position = 1;
+            foreach(Todo t in targetGroup.Step.Todos) {
+                t.Position = position++;
+            }
+
+            if (sourceGroup != targetGroup) {
+                int pos = 1;
+                foreach (Todo t in sourceGroup.Step.Todos) {
+                    t.Position = pos++;
+                }
+            }
+
+            sourceGroup.Refresh();
+            targetGroup.Refresh();
+
+            await SaveAndRefreshAsync();
+
+        }
+
+        [RelayCommand]
+        private async Task TodoDropped(Todo target) {
+            var dragged = draggedTodo;
+            draggedTodo = null;
+            if(dragged==null || dragged == target || project == null) { return; }
+
+            var targetGroup = Steps.FirstOrDefault(g => g.Contains(target));
+            if(targetGroup == null) { return; }
+            await MoveTodoAsync(dragged, targetGroup, target);
+        }
+
+        [RelayCommand]
+        private async Task TodoDroppedAtEnd(StepGroup group) {
+
+            var dragged = draggedTodo;
+            draggedTodo = null;
+            if(dragged == null || project == null) { return; }
+            await MoveTodoAsync(dragged, group, null);
 
         }
 
