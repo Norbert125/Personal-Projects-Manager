@@ -1,9 +1,77 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Blank until phase 7. Add x:DataType once its ViewModel exists. -->
+<!-- Todo form (ui.md "3-5. Edit forms", D55): same layout as the other forms. Edit only (todos are
+     created with the quick-add box). Left out from the mockup: the "{project} · {step}" subtitle
+     (no ViewModel member) and "Mark todo done" (ticking happens on the detail page). -->
 <ContentPage
     x:Class="Personal_Projects_Manager.Views.TodoEditPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="Edit todo">
+    xmlns:vm="clr-namespace:Personal_Projects_Manager.ViewModels"
+    x:DataType="vm:TodoEditViewModel"
+    Title="{Binding PageTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,24,16,24" Spacing="24" MaximumWidthRequest="800">
+
+            <Label Text="{Binding PageTitle}" Style="{StaticResource PageTitle}" />
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="20">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Todo details" Style="{StaticResource SectionTitle}" />
+                        <Label Text="* Required" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+
+                    <!-- Title -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Title *" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource FormInputBorder}"
+                                Stroke="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding TitleError}" Value="">
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Entry Text="{Binding Title}" Placeholder="What needs to be done?" />
+                        </Border>
+                        <Label Text="{Binding TitleError}" Style="{StaticResource ErrorCaption}" />
+                    </VerticalStackLayout>
+
+                    <!-- Description -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Description" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource FormInputBorder}"
+                                Stroke="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding DescriptionError}" Value="">
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Editor Text="{Binding Description}" Placeholder="Any details worth noting?" HeightRequest="120" />
+                        </Border>
+                        <Label Text="{Binding DescriptionError}" Style="{StaticResource ErrorCaption}" />
+                    </VerticalStackLayout>
+
+                    <!-- Due date: the picker always holds a date (D26); the switch decides if it's saved -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Due date" Style="{StaticResource FieldLabel}" />
+                        <HorizontalStackLayout Spacing="12">
+                            <Switch IsToggled="{Binding HasDueDate}" VerticalOptions="Center" />
+                            <Label Text="Has due date" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                        <Border Style="{StaticResource FormInputBorder}" IsVisible="{Binding HasDueDate}">
+                            <DatePicker Date="{Binding DueDate}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- buttons -->
+                    <HorizontalStackLayout Spacing="12" HorizontalOptions="End">
+                        <Button Text="Cancel" Style="{StaticResource GhostButton}" Command="{Binding CancelCommand}" />
+                        <Button Text="Save" Command="{Binding SaveCommand}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
 
 </ContentPage>

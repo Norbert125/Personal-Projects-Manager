@@ -2,8 +2,7 @@ using Personal_Projects_Manager.ViewModels;
 
 namespace Personal_Projects_Manager.Views;
 
-public partial class ProjectsPage : ContentPage
-{
+public partial class ProjectsPage : ContentPage{
 	private readonly ProjectsViewModel vm;
 	public ProjectsPage(ProjectsViewModel vm){
 

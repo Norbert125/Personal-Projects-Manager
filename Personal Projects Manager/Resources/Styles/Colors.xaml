@@ -41,4 +41,51 @@
     <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
     <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
     <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+
+    <!-- Design tokens (ui.md, D55). Dark = Stitch mockups, Light = derived. Use through
+         AppThemeBinding: Light={StaticResource XLight}, Dark={StaticResource XDark}. -->
+    <Color x:Key="PageBgDark">#121212</Color>
+    <Color x:Key="PageBgLight">#F7F6FA</Color>
+    <Color x:Key="CardBgDark">#1E1E1E</Color>
+    <Color x:Key="CardBgLight">#FFFFFF</Color>
+    <Color x:Key="InputBgDark">#181818</Color>
+    <Color x:Key="InputBgLight">#FFFFFF</Color>
+    <Color x:Key="BorderDark">#38383D</Color>
+    <Color x:Key="BorderLight">#D9D7E0</Color>
+    <Color x:Key="DividerDark">#303033</Color>
+    <Color x:Key="DividerLight">#E4E2EA</Color>
+    <Color x:Key="TextPrimaryDark">#F1F0F3</Color>
+    <Color x:Key="TextPrimaryLight">#1C1B22</Color>
+    <Color x:Key="TextSecondaryDark">#A3A1AB</Color>
+    <Color x:Key="TextSecondaryLight">#66636F</Color>
+    <Color x:Key="AccentDark">#8B7CF6</Color>
+    <Color x:Key="AccentLight">#6D5AE6</Color>
+    <Color x:Key="OnAccentDark">#141119</Color>
+    <Color x:Key="OnAccentLight">#FFFFFF</Color>
+    <Color x:Key="ProgressTrackDark">#36333F</Color>
+    <Color x:Key="ProgressTrackLight">#E6E3F0</Color>
+    <Color x:Key="SecondaryBtnBgDark">#252527</Color>
+    <Color x:Key="SecondaryBtnBgLight">#EFEEF3</Color>
+    <Color x:Key="DisabledBgDark">#343437</Color>
+    <Color x:Key="DisabledBgLight">#E6E5EA</Color>
+    <Color x:Key="DangerDark">#EF9292</Color>
+    <Color x:Key="DangerLight">#C94A4A</Color>
+    <Color x:Key="DangerBorderDark">#764646</Color>
+    <Color x:Key="DangerBorderLight">#E7B5B5</Color>
+    <Color x:Key="IdeaBgDark">#28303A</Color>
+    <Color x:Key="IdeaBgLight">#E6ECF4</Color>
+    <Color x:Key="IdeaTextDark">#AAB9CE</Color>
+    <Color x:Key="IdeaTextLight">#3E5573</Color>
+    <Color x:Key="ActiveBgDark">#20362C</Color>
+    <Color x:Key="ActiveBgLight">#E3F4EA</Color>
+    <Color x:Key="ActiveTextDark">#8DD7AF</Color>
+    <Color x:Key="ActiveTextLight">#23774A</Color>
+    <Color x:Key="PausedBgDark">#3C321F</Color>
+    <Color x:Key="PausedBgLight">#FAF0DC</Color>
+    <Color x:Key="PausedTextDark">#E7C17D</Color>
+    <Color x:Key="PausedTextLight">#8A5E12</Color>
+    <Color x:Key="DoneBgDark">#302A43</Color>
+    <Color x:Key="DoneBgLight">#ECE8FB</Color>
+    <Color x:Key="DoneTextDark">#BCACEC</Color>
+    <Color x:Key="DoneTextLight">#5B4BB0</Color>
 </ResourceDictionary>

@@ -1,9 +1,243 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Blank until phase 7. Add x:DataType once its ViewModel exists. -->
+<!-- Project detail (ui.md "2. Project detail", D55). Grouped list = D12: group = StepGroup,
+     row = Todo. Drag & drop (grip, ReorderCompleted) comes in phase 7.
+     Commands live on the page ViewModel, so templates reach it with a RelativeSource ancestor. -->
 <ContentPage
     x:Class="Personal_Projects_Manager.Views.ProjectDetailPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Personal_Projects_Manager.ViewModels"
+    xmlns:models="clr-namespace:Personal_Projects_Manager.Models"
+    x:DataType="vm:ProjectDetailViewModel"
     Title="Project">
+
+    <Grid Padding="16,0" MaximumWidthRequest="800">
+        <CollectionView ItemsSource="{Binding Steps}" IsGrouped="True" SelectionMode="None">
+
+            <!-- ===== Project header + "Steps" title + empty state ===== -->
+            <CollectionView.Header>
+                <VerticalStackLayout Spacing="16" Padding="0,24,0,0">
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+                    <Border Style="{StaticResource CardBorder}">
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                                <Label Text="{Binding Name}" Style="{StaticResource PageTitle}" VerticalOptions="Center" />
+                                <Button Grid.Column="1" Text="✎" Style="{StaticResource OutlineIconButton}"
+                                        Command="{Binding EditProjectCommand}" />
+                                <Button Grid.Column="2" Text="✕" Style="{StaticResource DangerOutlineIconButton}"
+                                        Command="{Binding DeleteProjectCommand}" />
+                            </Grid>
+
+                            <HorizontalStackLayout Spacing="12">
+                                <!-- status pill: colors by Status (enum), no converter -->
+                                <Border Padding="10,2" StrokeThickness="0" StrokeShape="RoundRectangle 11" VerticalOptions="Center"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource IdeaBgLight}, Dark={StaticResource IdeaBgDark}}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Active}">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ActiveBgLight}, Dark={StaticResource ActiveBgDark}}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Paused}">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PausedBgLight}, Dark={StaticResource PausedBgDark}}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Done}">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource DoneBgLight}, Dark={StaticResource DoneBgDark}}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="{Binding StatusText}" FontSize="12"
+                                           TextColor="{AppThemeBinding Light={StaticResource IdeaTextLight}, Dark={StaticResource IdeaTextDark}}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Active}">
+                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ActiveTextLight}, Dark={StaticResource ActiveTextDark}}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Paused}">
+                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PausedTextLight}, Dark={StaticResource PausedTextDark}}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="{x:Static models:ProjectStatus.Done}">
+                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DoneTextLight}, Dark={StaticResource DoneTextDark}}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
+                                <Label Text="{Binding PriorityText, StringFormat='Priority: {0}'}" Style="{StaticResource Caption}" VerticalOptions="Center" />
+                                <Label Text="{Binding DueText}" IsVisible="{Binding HasDueDate}"
+                                       Style="{StaticResource Caption}" VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsOverdue}" Value="True">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </HorizontalStackLayout>
+
+                            <Label Text="{Binding Description}" IsVisible="{Binding HasDescription}"
+                                   Style="{StaticResource BodySecondary}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Todos completed" Style="{StaticResource Caption}" />
+                                <Label Grid.Column="1" Text="{Binding ProgressText}" FontSize="12" />
+                            </Grid>
+                            <ProgressBar Progress="{Binding ProgressValue}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Label Text="Steps" Style="{StaticResource SectionTitle}" />
+
+                    <!-- empty state: shown only while HasSteps is False -->
+                    <Border Style="{StaticResource CardBorder}" IsVisible="False">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding HasSteps}" Value="False">
+                                <Setter Property="IsVisible" Value="True" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Label Text="No steps yet. Add the first one." Style="{StaticResource BodySecondary}" />
+                    </Border>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <!-- ===== Step header (the group) ===== -->
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="vm:StepGroup">
+                    <Border Style="{StaticResource StepTopBorder}">
+                        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                            <Label Text="⋮⋮" Style="{StaticResource Caption}" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="✓" IsVisible="{Binding IsComplete}" Style="{StaticResource Caption}" VerticalOptions="Center" />
+                            <Label Grid.Column="2" Text="{Binding Name}" Style="{StaticResource SectionTitle}" VerticalOptions="Center">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsComplete}" Value="True">
+                                        <Setter Property="TextDecorations" Value="Strikethrough" />
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Label Grid.Column="3" Text="{Binding CountText}" Style="{StaticResource Caption}" VerticalOptions="Center" />
+                            <Label Grid.Column="4" Text="{Binding DueText}" IsVisible="{Binding HasDueDate}"
+                                   Style="{StaticResource Caption}" VerticalOptions="Center">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsOverdue}" Value="True">
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Button Grid.Column="5" Text="✎" Style="{StaticResource IconButton}"
+                                    Command="{Binding EditStepCommand, Source={RelativeSource AncestorType={x:Type vm:ProjectDetailViewModel}}, x:DataType=vm:ProjectDetailViewModel}"
+                                    CommandParameter="{Binding .}" />
+                            <Button Grid.Column="6" Text="✕" Style="{StaticResource DangerIconButton}"
+                                    Command="{Binding DeleteStepCommand, Source={RelativeSource AncestorType={x:Type vm:ProjectDetailViewModel}}, x:DataType=vm:ProjectDetailViewModel}"
+                                    CommandParameter="{Binding .}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+
+            <!-- ===== Todo row ===== -->
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Todo">
+                    <Grid Style="{StaticResource CardRow}" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+                        <!-- tappable box instead of the native CheckBox: CheckBox.Command also fires when the
+                             binding sets IsChecked, which could undo ticks on load -->
+                        <Border Style="{StaticResource CheckBoxBorder}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsDone}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding ToggleTodoCommand, Source={RelativeSource AncestorType={x:Type vm:ProjectDetailViewModel}}, x:DataType=vm:ProjectDetailViewModel}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="✓" IsVisible="{Binding IsDone}" FontSize="14"
+                                   TextColor="{AppThemeBinding Light={StaticResource OnAccentLight}, Dark={StaticResource OnAccentDark}}"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+
+                        <Label Grid.Column="1" Text="{Binding Title}" VerticalOptions="Center">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
+                                    <Setter Property="TextDecorations" Value="Strikethrough" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding EditTodoCommand, Source={RelativeSource AncestorType={x:Type vm:ProjectDetailViewModel}}, x:DataType=vm:ProjectDetailViewModel}"
+                                    CommandParameter="{Binding .}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+
+                        <Label Grid.Column="2" Text="{Binding DueText}" IsVisible="{Binding HasDueDate}"
+                               Style="{StaticResource Caption}" VerticalOptions="Center">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsOverdue}" Value="True">
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+
+                        <Button Grid.Column="3" Text="✕" Style="{StaticResource DangerIconButton}"
+                                Command="{Binding DeleteTodoCommand, Source={RelativeSource AncestorType={x:Type vm:ProjectDetailViewModel}}, x:DataType=vm:ProjectDetailViewModel}"
+                                CommandParameter="{Binding .}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <!-- ===== Step footer: "Mark step done" (empty steps) + quick add ===== -->
+            <CollectionView.GroupFooterTemplate>
+                <DataTemplate x:DataType="vm:StepGroup">
+                    <Border Style="{StaticResource StepBottomBorder}">
+                        <VerticalStackLayout Spacing="8">
+                            <HorizontalStackLayout Spacing="12" IsVisible="{Binding IsEmpty}">
+                                <Border Style="{StaticResource CheckBoxBorder}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Step.IsDone}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding ToggleStepDoneCommand, Source={RelativeSource AncestorType={x:Type vm:ProjectDetailViewModel}}, x:DataType=vm:ProjectDetailViewModel}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="✓" IsVisible="{Binding Step.IsDone}" FontSize="14"
+                                           TextColor="{AppThemeBinding Light={StaticResource OnAccentLight}, Dark={StaticResource OnAccentDark}}"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <Label Text="Mark step done" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <!-- outline is red by default and turns normal when NewTodoError is empty (no converter needed) -->
+                                <Border Style="{StaticResource InputBorder}"
+                                        Stroke="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding NewTodoError}" Value="">
+                                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Entry Placeholder="Add a todo…" Text="{Binding NewTodoTitle}" />
+                                </Border>
+                                <Button Grid.Column="1" Text="Add" Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding AddTodoCommand, Source={RelativeSource AncestorType={x:Type vm:ProjectDetailViewModel}}, x:DataType=vm:ProjectDetailViewModel}"
+                                        CommandParameter="{Binding .}" />
+                            </Grid>
+                            <Label Text="{Binding NewTodoError}" Style="{StaticResource ErrorCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.GroupFooterTemplate>
+
+            <!-- ===== Bottom: add step + tagline ===== -->
+            <CollectionView.Footer>
+                <VerticalStackLayout Spacing="16" Padding="0,0,0,24">
+                    <Button Text="+ Add step" Style="{StaticResource SecondaryButton}"
+                            HorizontalOptions="Start" Command="{Binding AddStepCommand}" />
+                    <Label Text="One project. One step. One thing at a time." Style="{StaticResource Caption}" />
+                </VerticalStackLayout>
+            </CollectionView.Footer>
+        </CollectionView>
+    </Grid>
 
 </ContentPage>

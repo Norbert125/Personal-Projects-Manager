@@ -13,7 +13,7 @@ namespace Personal_Projects_Manager.ViewModels {
 
         private string key = "";
 
-        private StepGroup? dragged_group;
+        private StepGroup? draggedGroup;
 
         [ObservableProperty]
         private string name = "";
@@ -129,17 +129,17 @@ namespace Personal_Projects_Manager.ViewModels {
 
         [RelayCommand]
         private async Task AddStep() {
-            await Shell.Current.GoToAsync("stepedit?projectKey=?" + key);
+            await Shell.Current.GoToAsync("stepedit?projectKey=" + key);
         }
 
         [RelayCommand]
         private async Task EditStep(StepGroup group) {
-            await Shell.Current.GoToAsync("stepedit?projectKey=" + key + "&stepkey=" + group.Step.Key);
+            await Shell.Current.GoToAsync("stepedit?projectKey=" + key + "&stepKey=" + group.Step.Key);
         }
 
         [RelayCommand]
         private async Task EditTodo(Todo todo) {
-            await Shell.Current.GoToAsync("todoedit?projectkey=" + key + "&todoKey=" + todo.Key);
+            await Shell.Current.GoToAsync("todoedit?projectKey=" + key + "&todoKey=" + todo.Key);
         }
 
         [RelayCommand]
@@ -190,7 +190,41 @@ namespace Personal_Projects_Manager.ViewModels {
             await SaveAndRefreshAsync();
         }
 
+        [RelayCommand]
+        private async Task DeleteStep(StepGroup group) {
+            if (project == null){ return; }
+            var p = project;
+            bool confirmed = await Shell.Current.DisplayAlertAsync("Delete step?", 
+                                                                   $"{group.Step.Name} and its {group.Step.Todos.Count} todos will be deleted.", "Delete", "Cancel");
+            if (!confirmed) { return; }
+            p.Steps.Remove(group.Step);
+            Steps.Remove(group);
+            int position = 1;
+            foreach(Step s in p.Steps) {
+                s.Position = position;
+                position++;
+            }
+            HasSteps = Steps.Count > 0;
+            await SaveAndRefreshAsync();
+        }
 
+        [RelayCommand]
+        private async Task DeleteProject() {
+
+            if (project == null) { return; }
+            var p = project;
+            bool goOn = await Shell.Current.DisplayAlertAsync("Delete project?", $"{p.Name} and all its steps and todos will be permanently deleted.", "Continue", "Cancel");
+            if (!goOn) { return; }
+            string? answer = await Shell.Current.DisplayPromptAsync("Confirm delete", "Type: Delete " + p.Name, "Delete", "Cancel" );
+            if (answer  == null) { return; }
+            if (answer.Trim() != "Delete " + p.Name) {
+                await Shell.Current.DisplayAlertAsync("Not deleted", "Name didn't match, nothing deleted.", "OK");
+                return;
+            }
+            bool deleted = await RunSafeAsync(() => repository.DeleteProjectAsync(p.Key), () => Task.CompletedTask);
+            if (deleted) { await Shell.Current.GoToAsync(".."); }
+
+        }
 
 
     }
