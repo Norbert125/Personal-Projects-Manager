@@ -5,12 +5,16 @@ A simple, offline personal project tracker built with .NET MAUI for **Windows**.
 Break each project into steps, break each step into todos, tick them off, and see how far along you
 are. *A little progress, every day.*
 
+![Projects, dark theme](screenshots/projects-dark.png)
+
+More screenshots and the project write-up: [WRITEUP.md](WRITEUP.md).
+
 ## Quick start (one click)
 
 **Option 1: no install needed**
 
 1. Open the repository's **Releases** page and download `PersonalProjectsManager-win-x64.zip`.
-2. Unzip it and double-click `app\Personal Projects Manager.exe`.
+2. Unzip it and double-click **`Start Personal Projects Manager.cmd`** (next to the `app` folder).
 
   If you unzip it into the cloned repository (so there is an `app` folder next to `Start.cmd`),
   you can also just double-click `Start.cmd`.
@@ -19,7 +23,8 @@ are. *A little progress, every day.*
 
 1. Install the [.NET 10 SDK](https://dotnet.microsoft.com/download), then run
    `dotnet workload install maui` once.
-2. Clone the repository and double-click **`Start.cmd`** in its root folder. It builds the app the
+2. Clone the repository into a **short path** (e.g. `C:\src\ppm`; very long folder paths hit
+   Windows' 260-character limit during the build) and double-click **`Start.cmd`** in its root folder. It builds the app the
    first time (about a minute) and then starts it.
 
 ## Features
