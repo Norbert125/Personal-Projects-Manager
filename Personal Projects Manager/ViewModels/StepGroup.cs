@@ -25,6 +25,20 @@ public class StepGroup  : ObservableCollection<Todo>{
         } 
     }
 
+    private bool isDraging;
+
+    public bool IsDraging {
+        get => isDraging; 
+        set { if (value == isDraging) { return; } isDraging = value; OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsDraging))); }
+    }
+
+    private bool isDropTarget;
+
+    public bool IsDropTarget {
+        get => isDropTarget;
+        set { if (value == isDropTarget) { return; } isDropTarget = value; OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsDropTarget))); }
+    }
+
     public bool HasDueDate { get; private set; }
 
     public string DueText { get; private set; } = "";

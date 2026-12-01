@@ -14,6 +14,8 @@ namespace Personal_Projects_Manager
             var builder = MauiApp.CreateBuilder();
             builder.Services.AddSingleton<IProjectRepository, Database>();
             builder.Services.AddSingleton<SettingsService>();
+            builder.Services.AddSingleton<NotificationService>();
+            builder.Services.AddSingleton<ReminderChecker>();
             builder.Services.AddTransient<ProjectsPage>();
             builder.Services.AddTransient<ProjectDetailPage>();
             builder.Services.AddTransient<ProjectEditPage>();

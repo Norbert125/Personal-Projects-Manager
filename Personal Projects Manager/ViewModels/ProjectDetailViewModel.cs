@@ -215,16 +215,19 @@ namespace Personal_Projects_Manager.ViewModels {
         [RelayCommand]
         private void StepDragStarted(StepGroup group) {
             draggedGroup = group;
+            group.IsDraging = true;
             draggedTodo = null;
         }
         [RelayCommand]
         private void TodoDragStarted(Todo todo) {
-            draggedTodo = todo;
+            draggedTodo = todo; 
+            todo.IsDraging = true;
             draggedGroup = null;
         }
 
         [RelayCommand]
         private async Task StepDropped(StepGroup target) {
+            ClearDragState();
 
             var dragged = draggedGroup;
 
@@ -288,6 +291,7 @@ namespace Personal_Projects_Manager.ViewModels {
 
         [RelayCommand]
         private async Task TodoDropped(Todo target) {
+            ClearDragState();
             var dragged = draggedTodo;
             draggedTodo = null;
             if(dragged==null || dragged == target || project == null) { return; }
@@ -300,11 +304,52 @@ namespace Personal_Projects_Manager.ViewModels {
         [RelayCommand]
         private async Task TodoDroppedAtEnd(StepGroup group) {
 
+            ClearDragState();
             var dragged = draggedTodo;
             draggedTodo = null;
             if(dragged == null || project == null) { return; }
             await MoveTodoAsync(dragged, group, null);
 
+        }
+
+
+        private void ClearDragState() {
+            foreach (var group in Steps) {
+                group.IsDraging = false;
+                group.IsDropTarget = false;
+                foreach(var todo in group) {
+                    todo.IsDraging = false;
+                    todo.IsDropTarget = false;
+                }
+            }
+        }
+
+        [RelayCommand]
+        private void TodoDragOver(Todo target) {
+            if (draggedTodo!=null&&draggedTodo!=target) { target.IsDropTarget = true; }
+        }
+
+        [RelayCommand]
+        private void TodoDragLeave(Todo target) {
+            target.IsDropTarget = false;
+        }
+
+        [RelayCommand]
+        private void GroupDragOver(StepGroup group) {
+            if (draggedTodo != null || (draggedGroup!= null && draggedGroup != group) ) { group.IsDropTarget = true; }
+        }
+
+
+        [RelayCommand]
+        private void GroupDragLeave(StepGroup group) {
+            group.IsDropTarget = false;
+        }
+
+        [RelayCommand]
+        private void DragEnded() {
+            ClearDragState();
+            draggedGroup = null;
+            draggedTodo = null;
         }
 
 

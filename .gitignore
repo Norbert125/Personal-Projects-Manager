@@ -7,6 +7,7 @@ docs/
 .sensible-vibes/
 .base/
 .base-ast/
+.base-ast-cache/
 graphify-out/
 
 # --- Visual Studio / .NET ---
@@ -36,3 +37,8 @@ BundleArtifacts/
 # --- OS ---
 Thumbs.db
 .DS_Store
+
+# --- one-click build output (D70; ships as a GitHub Release zip, never committed) ---
+app/
+publish/
+*.zip

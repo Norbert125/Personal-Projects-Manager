@@ -11,6 +11,7 @@
     xmlns:models="clr-namespace:Personal_Projects_Manager.Models"
     x:Name="Page"
     x:DataType="vm:ProjectsViewModel"
+    Shell.NavBarIsVisible="False"
     Title="Projects">
 
     <ScrollView>
@@ -28,13 +29,20 @@
             </Grid>
 
             <HorizontalStackLayout Spacing="8">
+                <!-- compact "Status: All" / "Sort: Name" filters, as in the mockup -->
                 <Border Style="{StaticResource InputBorder}">
-                    <Picker Title="Status" ItemsSource="{Binding StatusFilterOptions}"
-                            SelectedItem="{Binding SelectedStatusFilter}" MinimumWidthRequest="120" />
+                    <HorizontalStackLayout Spacing="2">
+                        <Label Text="Status:" VerticalOptions="Center" />
+                        <Picker ItemsSource="{Binding StatusFilterOptions}" SelectedItem="{Binding SelectedStatusFilter}"
+                                MinimumWidthRequest="90" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
                 </Border>
                 <Border Style="{StaticResource InputBorder}">
-                    <Picker Title="Sort" ItemsSource="{Binding SortOptions}"
-                            SelectedItem="{Binding SelectedSort}" MinimumWidthRequest="120" />
+                    <HorizontalStackLayout Spacing="2">
+                        <Label Text="Sort:" VerticalOptions="Center" />
+                        <Picker ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}"
+                                MinimumWidthRequest="100" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
                 </Border>
             </HorizontalStackLayout>
 
@@ -99,7 +107,11 @@
                                     <Label Grid.Column="1" Text="{Binding ProgressText}" FontSize="12" />
                                 </Grid>
 
-                                <ProgressBar Progress="{Binding ProgressValue}" />
+                                <!-- custom bar: the Windows ProgressBar draws no track (polish) -->
+                                <Grid HeightRequest="6">
+                                    <Border Style="{StaticResource ProgressTrack}" />
+                                    <Border Style="{StaticResource ProgressFill}" ScaleX="{Binding ProgressValue}" />
+                                </Grid>
 
                                 <Grid ColumnDefinitions="*,Auto">
                                     <Label Text="{Binding DueText}" IsVisible="{Binding HasDueDate}" Style="{StaticResource Caption}">

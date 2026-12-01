@@ -8,6 +8,7 @@
     xmlns:vm="clr-namespace:Personal_Projects_Manager.ViewModels"
     x:Name="Page"
     x:DataType="vm:OverviewViewModel"
+    Shell.NavBarIsVisible="False"
     Title="Overview">
 
     <ScrollView>
@@ -145,7 +146,11 @@
                                         </Border>
                                         <Label Text="{Binding ProgressText}" Style="{StaticResource Caption}" VerticalOptions="Center" />
                                     </HorizontalStackLayout>
-                                    <ProgressBar Progress="{Binding ProgressValue}" />
+                                    <!-- custom bar: the Windows ProgressBar draws no track (polish) -->
+                                    <Grid HeightRequest="6">
+                                        <Border Style="{StaticResource ProgressTrack}" />
+                                        <Border Style="{StaticResource ProgressFill}" ScaleX="{Binding ProgressValue}" />
+                                    </Grid>
                                 </VerticalStackLayout>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>

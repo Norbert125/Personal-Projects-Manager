@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Splash (D71, roadmap 7g): MAUI's own splash only shows on mobile, so Windows gets this page
+     for a moment at start. It has no bindings (no ViewModel); its code-behind swaps the window to
+     AppShell after a short delay. The logo is Resources/Images/splash_logo.svg (same mark as the
+     icon, ui.md "App icon + splash"). -->
+<ContentPage
+    x:Class="Personal_Projects_Manager.Views.SplashPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="{AppThemeBinding Light={StaticResource PageBgLight}, Dark={StaticResource PageBgDark}}">
+
+    <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="12">
+        <Image Source="splash_logo.png" WidthRequest="160" HeightRequest="160" HorizontalOptions="Center" />
+        <Label Text="Personal Projects Manager" Style="{StaticResource PageTitle}" HorizontalOptions="Center" />
+        <Label Text="A little progress, every day." Style="{StaticResource BodySecondary}" HorizontalOptions="Center" />
+        <ActivityIndicator IsRunning="True" WidthRequest="24" HeightRequest="24" Margin="0,12,0,0"
+                           Color="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+    </VerticalStackLayout>
+
+</ContentPage>

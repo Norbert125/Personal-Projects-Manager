@@ -172,19 +172,7 @@
         </Setter>
     </Style>
 
-    <Style TargetType="Label" x:Key="Headline">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}" />
-        <Setter Property="FontSize" Value="32" />
-        <Setter Property="HorizontalOptions" Value="Center" />
-        <Setter Property="HorizontalTextAlignment" Value="Center" />
-    </Style>
 
-    <Style TargetType="Label" x:Key="SubHeadline">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}" />
-        <Setter Property="FontSize" Value="24" />
-        <Setter Property="HorizontalOptions" Value="Center" />
-        <Setter Property="HorizontalTextAlignment" Value="Center" />
-    </Style>
 
     <Style TargetType="Picker">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
@@ -441,20 +429,20 @@
         <Setter Property="Padding" Value="24" />
     </Style>
 
-    <Style x:Key="StepTopBorder" TargetType="Border" BasedOn="{StaticResource CardBorder}">
-        <Setter Property="StrokeShape" Value="RoundRectangle 12,12,0,0" />
-        <Setter Property="Padding" Value="24,16,24,8" />
-    </Style>
 
-    <Style x:Key="StepBottomBorder" TargetType="Border" BasedOn="{StaticResource CardBorder}">
-        <Setter Property="StrokeShape" Value="RoundRectangle 0,0,12,12" />
-        <Setter Property="Padding" Value="24,8,24,16" />
-        <Setter Property="Margin" Value="0,0,0,16" />
-    </Style>
 
-    <Style x:Key="CardRow" TargetType="Grid">
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CardBgLight}, Dark={StaticResource CardBgDark}}" />
-        <Setter Property="Padding" Value="24,6" />
+
+    <!-- progress bar = a track plus a fill scaled by the progress (0..1), anchored left (polish) -->
+    <Style x:Key="ProgressTrack" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ProgressTrackLight}, Dark={StaticResource ProgressTrackDark}}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 3" />
+    </Style>
+    <Style x:Key="ProgressFill" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 3" />
+        <Setter Property="AnchorX" Value="0" />
     </Style>
 
     <Style x:Key="InputBorder" TargetType="Border">

@@ -79,7 +79,11 @@
                         <Label Text="Todos completed" Style="{StaticResource Caption}" />
                         <Label Grid.Column="1" Text="{Binding ProgressText}" FontSize="12" />
                     </Grid>
-                    <ProgressBar Progress="{Binding ProgressValue}" />
+                    <!-- custom bar: the Windows ProgressBar draws no track (polish) -->
+                    <Grid HeightRequest="6">
+                        <Border Style="{StaticResource ProgressTrack}" />
+                        <Border Style="{StaticResource ProgressFill}" ScaleX="{Binding ProgressValue}" />
+                    </Grid>
                 </VerticalStackLayout>
             </Border>
 
@@ -100,6 +104,16 @@
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="vm:StepGroup">
                         <Border Style="{StaticResource CardBorder}" Padding="24,16">
+                            <!-- drag feedback (D69): dim while dragged, accent outline while a drop would land here -->
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsDraging}" Value="True">
+                                    <Setter Property="Opacity" Value="0.4" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsDropTarget}" Value="True">
+                                    <Setter Property="StrokeThickness" Value="2" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                                </DataTrigger>
+                            </Border.Triggers>
                             <VerticalStackLayout Spacing="8">
                                 <!-- name row -->
                                 <!-- Transparent background: without one, Windows only accepts the drop over the text (D64) -->
@@ -108,7 +122,11 @@
                                     <Grid.GestureRecognizers>
                                         <DropGestureRecognizer
                                             DropCommand="{Binding BindingContext.StepDroppedCommand, Source={x:Reference Page}}"
-                                            DropCommandParameter="{Binding .}" />
+                                            DropCommandParameter="{Binding .}"
+                                            DragOverCommand="{Binding BindingContext.GroupDragOverCommand, Source={x:Reference Page}}"
+                                            DragOverCommandParameter="{Binding .}"
+                                            DragLeaveCommand="{Binding BindingContext.GroupDragLeaveCommand, Source={x:Reference Page}}"
+                                            DragLeaveCommandParameter="{Binding .}" />
                                     </Grid.GestureRecognizers>
                                     <!-- the grip starts a step drag (D58) -->
                                     <Label Text="⋮⋮" Style="{StaticResource Caption}" FontSize="20" Padding="6,0"
@@ -117,7 +135,8 @@
                                         <Label.GestureRecognizers>
                                             <DragGestureRecognizer
                                                 DragStartingCommand="{Binding BindingContext.StepDragStartedCommand, Source={x:Reference Page}}"
-                                                DragStartingCommandParameter="{Binding .}" />
+                                                DragStartingCommandParameter="{Binding .}"
+                                                DropCompletedCommand="{Binding BindingContext.DragEndedCommand, Source={x:Reference Page}}" />
                                         </Label.GestureRecognizers>
                                     </Label>
                                     <Label Grid.Column="1" Text="✓" IsVisible="{Binding IsComplete}" Style="{StaticResource Caption}" VerticalOptions="Center" />
@@ -151,14 +170,28 @@
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="models:Todo">
                                             <Grid Padding="0,6" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" BackgroundColor="Transparent">
+                                                <!-- drag feedback (D69): dim while dragged, tinted while a todo would land before it -->
+                                                <Grid.Triggers>
+                                                    <DataTrigger TargetType="Grid" Binding="{Binding IsDraging}" Value="True">
+                                                        <Setter Property="Opacity" Value="0.4" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Grid" Binding="{Binding IsDropTarget}" Value="True">
+                                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource DropHighlightLight}, Dark={StaticResource DropHighlightDark}}" />
+                                                    </DataTrigger>
+                                                </Grid.Triggers>
                                                 <!-- drag this todo; drop another todo here = before it (D58) -->
                                                 <Grid.GestureRecognizers>
                                                     <DragGestureRecognizer
                                                         DragStartingCommand="{Binding BindingContext.TodoDragStartedCommand, Source={x:Reference Page}}"
-                                                        DragStartingCommandParameter="{Binding .}" />
+                                                        DragStartingCommandParameter="{Binding .}"
+                                                        DropCompletedCommand="{Binding BindingContext.DragEndedCommand, Source={x:Reference Page}}" />
                                                     <DropGestureRecognizer
                                                         DropCommand="{Binding BindingContext.TodoDroppedCommand, Source={x:Reference Page}}"
-                                                        DropCommandParameter="{Binding .}" />
+                                                        DropCommandParameter="{Binding .}"
+                                                        DragOverCommand="{Binding BindingContext.TodoDragOverCommand, Source={x:Reference Page}}"
+                                                        DragOverCommandParameter="{Binding .}"
+                                                        DragLeaveCommand="{Binding BindingContext.TodoDragLeaveCommand, Source={x:Reference Page}}"
+                                                        DragLeaveCommandParameter="{Binding .}" />
                                                 </Grid.GestureRecognizers>
                                                 <!-- tappable box instead of the native CheckBox: CheckBox.Command also fires when the
                                                      binding sets IsChecked, which could undo ticks on load -->
@@ -236,7 +269,11 @@
                                     <Grid.GestureRecognizers>
                                         <DropGestureRecognizer
                                             DropCommand="{Binding BindingContext.TodoDroppedAtEndCommand, Source={x:Reference Page}}"
-                                            DropCommandParameter="{Binding .}" />
+                                            DropCommandParameter="{Binding .}"
+                                            DragOverCommand="{Binding BindingContext.GroupDragOverCommand, Source={x:Reference Page}}"
+                                            DragOverCommandParameter="{Binding .}"
+                                            DragLeaveCommand="{Binding BindingContext.GroupDragLeaveCommand, Source={x:Reference Page}}"
+                                            DragLeaveCommandParameter="{Binding .}" />
                                     </Grid.GestureRecognizers>
                                     <!-- outline is red by default and turns normal when NewTodoError is empty (no converter needed) -->
                                     <Border Style="{StaticResource InputBorder}"

@@ -28,6 +28,16 @@ public partial class Todo : ObservableObject {
     [ObservableProperty]
     private int position;
 
+
+    [ObservableProperty]
+    [property: JsonIgnore]
+    private bool isDraging;
+
+    [ObservableProperty]
+    [property: JsonIgnore]
+    private bool isDropTarget;
+
+
     [JsonIgnore]
     public bool HasDueDate  { get => Deadline != null; }
 
