@@ -2,6 +2,8 @@
 
 public class SettingsService {
 
+    public string DateFormat { get => Preferences.Get("dateFormat", "Device default"); set => Preferences.Set("dateFormat", value); }
+
     public string Theme { get => Preferences.Get("theme", "Dark"); set => Preferences.Set("theme", value); }
 
     public string DefaultSort { get => Preferences.Get("defaultSort", "Priority") ; set => Preferences.Set("defaultSort",value); }

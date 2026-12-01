@@ -4,6 +4,8 @@ namespace Personal_Projects_Manager.Services;
 
 public interface IProjectRepository {
     Task DeleteProjectAsync(string key);
+    Task DeleteAllAsync();
+    Task ReplaceAllAsync(List<Project> projects);
     Task<Project?> GetProjectAsync(string key);
     Task<List<Project>> GetProjectsAsync();
     string NewProjectKey();

@@ -1,4 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
+using Microsoft.Maui.LifecycleEvents;
+using Microsoft.UI.Windowing;
 using Personal_Projects_Manager.Services;
 using Personal_Projects_Manager.ViewModels;
 using Personal_Projects_Manager.Views;
@@ -33,6 +35,11 @@ namespace Personal_Projects_Manager
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
+
+            builder.ConfigureLifecycleEvents(events => 
+            { events.AddWindows(windows =>
+            windows.OnWindowCreated(window =>
+            { if (window.AppWindow.Presenter is OverlappedPresenter presenter) { presenter.Maximize(); } } )  );   });
 
 #if DEBUG
     		builder.Logging.AddDebug();

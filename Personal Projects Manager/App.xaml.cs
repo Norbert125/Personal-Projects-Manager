@@ -1,4 +1,5 @@
-﻿using Personal_Projects_Manager.Services;
+﻿using Personal_Projects_Manager.Models;
+using Personal_Projects_Manager.Services;
 
 namespace Personal_Projects_Manager
 {
@@ -8,6 +9,7 @@ namespace Personal_Projects_Manager
         {
             InitializeComponent();
             settingsService.ApplyTheme();
+            DateDisplay.DateFormat = settingsService.DateFormat;
         }
 
         protected override Window CreateWindow(IActivationState? activationState)

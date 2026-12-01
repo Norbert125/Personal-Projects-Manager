@@ -61,7 +61,7 @@ public class Database : IProjectRepository {
         counter.Next++;
         return "P" + nxt;
     }
-
+    
     public string NewStepKey(Project p) {
         int nxt = p.NextStepNumber;
         p.NextStepNumber++;
@@ -74,4 +74,22 @@ public class Database : IProjectRepository {
         return s.Key + "-T" + nxt;
     }
 
+    public async Task DeleteAllAsync() {
+        initTask ??= InitAsync();
+        await initTask;
+        await connection!.DeleteAllAsync<Project>();
+    }
+
+    public async Task ReplaceAllAsync(List<Project> projects) {
+        initTask ??= InitAsync();
+        await initTask;
+        int highest = 0;
+        foreach(Project p in projects) {
+            p.PackJson();
+            string res = p.Key.Substring(1);
+            if (int.TryParse(res, out int n) && n > highest ) { highest = n; }
+        }
+        if (counter!.Next <= highest) { counter!.Next = highest + 1; }
+        await connection!.RunInTransactionAsync(tx => { tx.DeleteAll<Project>(); foreach (Project p in projects) { tx.InsertOrReplace(p); } tx.Update(counter); });
+    }
 }

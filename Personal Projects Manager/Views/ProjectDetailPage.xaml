@@ -12,6 +12,7 @@
     xmlns:models="clr-namespace:Personal_Projects_Manager.Models"
     x:Name="Page"
     x:DataType="vm:ProjectDetailViewModel"
+    Shell.PresentationMode="NotAnimated"
     Title="Project">
 
     <ScrollView>
@@ -101,7 +102,8 @@
                         <Border Style="{StaticResource CardBorder}" Padding="24,16">
                             <VerticalStackLayout Spacing="8">
                                 <!-- name row -->
-                                <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                                <!-- Transparent background: without one, Windows only accepts the drop over the text (D64) -->
+                                <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="8" BackgroundColor="Transparent">
                                     <!-- drop a dragged step on this name row (D58) -->
                                     <Grid.GestureRecognizers>
                                         <DropGestureRecognizer
@@ -109,7 +111,9 @@
                                             DropCommandParameter="{Binding .}" />
                                     </Grid.GestureRecognizers>
                                     <!-- the grip starts a step drag (D58) -->
-                                    <Label Text="⋮⋮" Style="{StaticResource Caption}" VerticalOptions="Center">
+                                    <Label Text="⋮⋮" Style="{StaticResource Caption}" FontSize="20" Padding="6,0"
+                                           BackgroundColor="Transparent" VerticalOptions="Center"
+                                           ToolTipProperties.Text="Drag to move this step">
                                         <Label.GestureRecognizers>
                                             <DragGestureRecognizer
                                                 DragStartingCommand="{Binding BindingContext.StepDragStartedCommand, Source={x:Reference Page}}"
@@ -146,7 +150,7 @@
                                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding .}">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="models:Todo">
-                                            <Grid Padding="0,6" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+                                            <Grid Padding="0,6" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" BackgroundColor="Transparent">
                                                 <!-- drag this todo; drop another todo here = before it (D58) -->
                                                 <Grid.GestureRecognizers>
                                                     <DragGestureRecognizer
